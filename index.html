@@ -3,591 +3,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>名刺作成ジェネレーター</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <title>名刺作成システム - イタリアカラー（縦型）</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <style>
-        :root {
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --text-main: #1a1a1a;
-            --text-sub: #555555;
-            --accent-red: #e60012;
-            --border-color: #cbd5e1;
-            --btn-blue: #3498db;
-            --btn-green: #2ecc71;
+        /* 縦型名刺の標準比率（55mm x 91mm） */
+        .business-card-vertical {
+            width: 320px;
+            height: 528px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
         }
-
-        body {
-            font-family: 'Noto Sans JP', sans-serif;
-            background-color: var(--bg-color);
-            margin: 0;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            box-sizing: border-box;
-        }
-
-        .page-title {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-top: 0;
-            margin-bottom: 30px;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        .container {
-            display: flex;
-            flex-direction: row;
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.06);
-            padding: 35px;
-            gap: 40px;
-            max-width: 900px;
-            width: 100%;
-            align-items: flex-start;
-            box-sizing: border-box;
-        }
-
-        /* 入力フォームエリア */
-        .form-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-section h2 {
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-main);
-            border-left: 4px solid var(--accent-red);
-            padding-left: 12px;
-        }
-
-        .input-group {
-            margin-bottom: 15px;
-        }
-
-        .input-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .input-group input, .input-group select {
-            font-family: 'Noto Sans JP', sans-serif;
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            font-size: 14px;
-            box-sizing: border-box;
-            transition: all 0.3s;
-            background-color: #fff;
-        }
-
-        .input-group input:focus, .input-group select:focus {
-            outline: none;
-            border-color: var(--accent-red);
-            box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.1);
-        }
-
-        .input-hint {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 4px;
-            display: block;
-        }
-
-        /* ボタン設定 */
-        .action-btn {
-            font-family: 'Noto Sans JP', sans-serif;
-            color: #ffffff;
-            border: none;
-            padding: 14px;
-            font-size: 16px;
-            font-weight: 700;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-            width: 100%;
-            box-sizing: border-box;
-            margin-top: 12px;
-        }
-
-        .action-btn:active {
-            transform: scale(0.98);
-        }
-
-        .email-send-btn {
-            background-color: var(--btn-blue);
-            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
-        }
-
-        .email-send-btn:hover {
-            background-color: #2980b9;
-        }
-
-        .download-btn {
-            background-color: var(--accent-red);
-            box-shadow: 0 4px 12px rgba(230, 0, 18, 0.2);
-        }
-
-        .download-btn:hover {
-            background-color: #cc0010;
-        }
-
-        .download-hint {
-            font-size: 11px;
-            color: var(--text-sub);
-            text-align: center;
-            margin-top: 8px;
-            font-weight: 500;
-        }
-
-        /* プレビューエリア */
-        .preview-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: #f8fafc;
-            border-radius: 12px;
-            padding: 30px;
-            border: 1px dashed var(--border-color);
-            position: sticky;
-            top: 20px;
-        }
-
-        .preview-section h3 {
-            margin-top: 0;
-            margin-bottom: 20px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-
-        .card-shadow-wrapper {
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            border-radius: 4px;
-            overflow: hidden;
-            background: #fff;
-        }
-
-        /* 名刺デザイン（固定比率） */
-        .vertical-card {
-            width: 275px;
-            height: 455px;
-            background-color: var(--card-bg);
-            position: relative;
-            padding: 35px 24px 30px 24px;
-            box-sizing: border-box;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        /* ロゴエリア */
-        .card-logo-container {
-            width: 100%;
-            height: 80px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .dish-logo-wrapper {
-            width: 75px;
-            height: 75px;
-            border-radius: 50%;
-            overflow: hidden;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
-        }
-
-        .card-logo-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .card-logo-placeholder {
-            font-size: 14px;
-            font-weight: 700;
-            color: #b4bfcd;
-            text-align: center;
-            line-height: 1.3;
-            letter-spacing: 1px;
-        }
-
-        /* レストラン・氏名・肩書ブロック */
-        .card-name-block {
-            text-align: center;
-            width: 100%;
-            margin-top: 5px;
-        }
-
-        .card-restaurant {
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-main);
-            letter-spacing: 1px;
-            margin-bottom: 4px;
-            word-break: break-all;
-        }
-
-        .card-title {
-            font-size: 10px;
-            font-weight: 500;
-            color: var(--text-sub);
-            letter-spacing: 2px;
-            margin-bottom: 8px;
-        }
-
-        .card-name {
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--text-main);
-            letter-spacing: 2px;
-            margin: 0;
-            line-height: 1.2;
-        }
-
-        .card-roman {
-            font-size: 9px;
-            font-weight: 400;
-            color: #64748b;
-            letter-spacing: 1px;
-            margin-top: 6px;
-            text-transform: uppercase;
-        }
-
-        /* QRコードエリア */
-        .card-qr-container {
-            width: 65px;
-            height: 65px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 10px 0;
-        }
-
-        .qr-placeholder {
-            width: 100%;
-            height: 100%;
-            border: 1px dashed #cbd5e1;
-            border-radius: 4px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 9px;
-            color: #94a3b8;
-            text-align: center;
-            line-height: 1.3;
-            background: #f8fafc;
-        }
-
-        /* 下部情報テキスト */
-        .card-info-block {
-            width: 100%;
-            font-size: 10px;
-            color: var(--text-main);
-            line-height: 1.6;
-            border-top: 1px solid #f1f5f9;
-            padding-top: 15px;
-        }
-
-        .info-item {
-            display: flex;
-            margin-bottom: 5px;
-            justify-content: space-between;
-        }
-
-        .info-label {
-            color: #94a3b8;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .info-value {
-            font-weight: 500;
-            color: var(--text-main);
-            word-break: break-all;
-            text-align: right;
-        }
-
-        /* レスポンシブ対応 */
-        @media (max-width: 768px) {
-            body { padding: 20px 10px; }
-            .container {
-                flex-direction: column;
-                padding: 20px;
-                gap: 25px;
-            }
-            .preview-section {
+        
+        /* スマホ用崩れ防止 */
+        @media (max-width: 360px) {
+            .business-card-vertical {
                 width: 100%;
-                position: static;
-                padding: 20px;
-                box-sizing: border-box;
+                height: auto;
+                aspect-ratio: 55 / 91;
+                padding: 1.25rem !important;
             }
+            .card-logo-area { height: 2.5rem !important; }
+            .card-name-area { font-size: 1.25rem !important; }
+            .card-qr-area { width: 3.5rem !important; height: 3.5rem !important; }
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-100 min-h-screen text-slate-800 antialiased">
 
-<h1 class="page-title">名刺作成ジェネレーター</h1>
-
-<div class="container">
-    <!-- 入力フォーム -->
-    <form class="form-section" id="namecard-form" onsubmit="return false;">
-        <h2>名刺情報入力</h2>
-
-        <div class="input-group">
-            <label for="input-logo">ロゴ画像（パスタ皿の画像を選択）</label>
-            <input type="file" id="input-logo" accept="image/*">
-            <span class="input-hint">※真上から撮影した俯瞰画像を選ぶと綺麗に収まります。</span>
-        </div>
-
-        <div class="input-group">
-            <label for="input-restaurant">レストラン名</label>
-            <input type="text" id="input-restaurant" placeholder="レストラン名を入力" autocomplete="off" required>
-        </div>
+    <div class="flex flex-col lg:flex-row min-h-screen w-full">
         
-        <div class="input-group">
-            <label for="input-title">肩書</label>
-            <select id="input-title">
-                <option value="料理長">料理長</option>
-                <option value="副料理長">副料理長</option>
-                <option value="ソムリエ">ソムリエ</option>
-                <option value="パティシエ">パティシエ</option>
-                <option value="キッチンスタッフ">キッチンスタッフ</option>
-            </select>
-        </div>
+        <div class="w-full lg:w-1/2 p-4 sm:p-6 md:p-10 bg-white shadow-xl lg:max-h-screen lg:overflow-y-auto">
+            <div class="max-w-md mx-auto w-full">
+                <div class="mb-6 md:mb-8">
+                    <h2 class="text-xl md:text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <span>📇 名刺作成フォーム</span>
+                    </h2>
+                    <p class="text-xs md:text-sm text-slate-500 mt-1">
+                        必要事項を入力・選択してください。右側のプレビューに即座に反映されます。
+                    </p>
+                </div>
 
-        <div class="input-group">
-            <label for="input-name">氏名</label>
-            <input type="text" id="input-name" placeholder="山田 太郎" autocomplete="off" required>
-            <span class="input-hint">※姓と名の間にスペースを入れてください。</span>
-        </div>
-
-        <div class="input-group">
-            <label for="input-roman">氏名（ローマ字）</label>
-            <input type="text" id="input-roman" placeholder="YAMADA TARO" autocomplete="off" required>
-            <span class="input-hint">※「YAMADA TARO」など姓名の順番で大文字での入力がおすすめです。</span>
-        </div>
-        
-        <div class="input-group">
-            <label for="input-phone">電話番号</label>
-            <input type="tel" id="input-phone" placeholder="090-1234-5678" autocomplete="off" required>
-        </div>
-        
-        <div class="input-group">
-            <label for="input-email">メールアドレス</label>
-            <input type="email" id="input-email" placeholder="example@email.com" autocomplete="off" required>
-        </div>
-
-        <div class="input-group">
-            <label for="input-fb">Facebook URL（QRコード用）</label>
-            <input type="url" id="input-fb" placeholder="https://www.facebook.com/username" autocomplete="off">
-        </div>
-
-        <button type="button" class="action-btn email-send-btn" id="email-btn">名刺をメールアドレスに送信する</button>
-        <button type="submit" class="action-btn download-btn" id="download-btn">名刺画像をローカルに保存する</button>
-        <div class="download-hint">※高精細なPNG形式（759 × 1254px）で保存されます。</div>
-    </form>
-
-    <!-- プレビュー -->
-    <div class="preview-section">
-        <h3>Preview</h3>
-        <div class="card-shadow-wrapper">
-            <div class="vertical-card" id="business-card">
-                
-                <!-- ロゴコンテナ -->
-                <div class="card-logo-container">
-                    <div class="dish-logo-wrapper" id="dish-wrapper">
-                        <span class="card-logo-placeholder" id="logo-placeholder">#LOGO</span>
+                <form id="cardForm" onsubmit="return false;" class="space-y-4 md:space-y-6">
+                    
+                    <div>
+                        <label class="block text-xs md:text-sm font-semibold text-slate-700 mb-1">ロゴ画像</label>
+                        <div class="flex flex-col items-center justify-center w-full border-2 border-dashed border-slate-300 rounded-xl p-3 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer relative group">
+                            <input type="file" id="logoInput" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                            <div id="logoUploadPreviewContainer" class="hidden flex flex-col items-center">
+                                <img id="logoUploadPreview" src="#" alt="ロゴプレビュー" class="max-h-12 object-contain mb-1 rounded">
+                                <span class="text-[11px] text-blue-600 font-medium">ロゴを変更する</span>
+                            </div>
+                            <div id="logoUploadPrompt" class="flex flex-col items-center text-center py-1">
+                                <svg class="w-6 h-6 text-slate-400 mb-1 group-hover:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <p class="text-xs text-slate-600"><span class="font-semibold text-blue-600">ファイルを選択</span></p>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                
-                <div class="card-name-block">
-                    <div class="card-restaurant" id="card-restaurant">（レストラン名未入力）</div>
-                    <div class="card-title" id="card-title">料理長</div>
-                    <div class="card-name" id="card-name">（氏名未入力）</div>
-                    <div class="card-roman" id="card-roman">SURNAME GIVENNAME</div>
-                </div>
 
-                <div class="card-qr-container">
-                    <div id="qrcode-box" style="display:none;"></div>
-                    <div id="qr-placeholder" class="qr-placeholder">Facebook<br>URL未入力</div>
-                </div>
-                
-                <div class="card-info-block">
-                    <div class="info-item">
-                        <span class="info-label">TEL</span>
-                        <span class="info-value" id="card-phone">--</span>
+                    <div>
+                        <label for="shopInput" class="block text-xs md:text-sm font-semibold text-slate-700 mb-1">店名 <span class="text-red-500">*</span></label>
+                        <input type="text" id="shopInput" required placeholder="リストランテ" value="リストランテ"
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
                     </div>
-                    <div class="info-item">
-                        <span class="info-label">MAIL</span>
-                        <span class="info-value" id="card-email">--</span>
+
+                    <div>
+                        <label class="block text-xs md:text-sm font-semibold text-slate-700 mb-2">担当 <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-emerald-50 cursor-pointer transition-colors">
+                                <input type="radio" name="jobRadio" value="シェフ" checked class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium text-slate-700">シェフ</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-emerald-50 cursor-pointer transition-colors">
+                                <input type="radio" name="jobRadio" value="支配人" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium text-slate-700">支配人</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-emerald-50 cursor-pointer transition-colors">
+                                <input type="radio" name="jobRadio" value="ソムリエ" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium text-slate-700">ソムリエ</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-3 border border-slate-200 rounded-xl bg-slate-50 hover:bg-emerald-50 cursor-pointer transition-colors">
+                                <input type="radio" name="jobRadio" value="パティシエ" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium text-slate-700">パティシエ</span>
+                            </label>
+                        </div>
                     </div>
-                </div>
+
+                    <div>
+                        <label for="nameInput" class="block text-xs md:text-sm font-semibold text-slate-700 mb-1">氏名 <span class="text-red-500">*</span></label>
+                        <input type="text" id="nameInput" required placeholder="山田 太郎" value="山田 太郎"
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                    </div>
+
+                    <div>
+                        <label for="telInput" class="block text-xs md:text-sm font-semibold text-slate-700 mb-1">電話番号</label>
+                        <input type="tel" id="telInput" placeholder="090-1234-5678" value="090-1234-5678"
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                    </div>
+
+                    <div>
+                        <label for="emailInput" class="block text-xs md:text-sm font-semibold text-slate-700 mb-1">メールアドレス</label>
+                        <input type="email" id="emailInput" placeholder="taro.yamada@example.com" value="taro.yamada@example.com"
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all">
+                    </div>
+
+                    <div class="bg-emerald-50/50 p-3 md:p-4 rounded-xl border border-emerald-200">
+                        <label for="fbInput" class="block text-xs md:text-sm font-semibold text-emerald-900 mb-1 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-emerald-600 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            FacebookアカウントURL（QRコード用）
+                        </label>
+                        <input type="url" id="fbInput" placeholder="https://www.facebook.com/" value="https://www.facebook.com/"
+                            class="w-full px-3 py-2 border border-emerald-300 bg-white rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-xs md:text-sm">
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="button" id="downloadBtn"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-4 rounded-lg transition-colors cursor-pointer shadow-md text-sm flex items-center justify-center gap-2：">
+                            <span>💾</span> 名刺画像をローカルPC・スマホに保存する
+                        </button>
+                    </div>
+
+                </form>
             </div>
         </div>
+
+        <div class="w-full lg:w-1/2 p-4 sm:p-6 md:p-10 bg-slate-200 flex flex-col items-center justify-center lg:sticky lg:top-0 lg:h-screen overflow-x-hidden">
+            <div class="text-center mb-4 md:mb-6">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-slate-300 px-2.5 py-0.5 rounded-full">Preview</span>
+                <h3 class="text-base md:text-lg font-bold text-slate-700 mt-1">名刺プレビュー（縦型）</h3>
+            </div>
+
+            <div id="businessCard" class="business-card-vertical bg-white rounded-lg p-6 flex flex-col justify-between relative overflow-hidden text-center">
+                
+                <div class="flex flex-col items-center pt-3">
+                    <div id="cardLogoContainer" class="card-logo-area flex items-center justify-center w-full h-12 mb-1">
+                        <div id="defaultLogo" class="text-slate-400 border border-slate-300 px-3 py-1 rounded border-dashed text-[11px] tracking-wider">
+                            🏢 LOGO AREA
+                        </div>
+                        <img id="cardLogo" src="" alt="ロゴ" class="hidden max-h-12 max-w-full object-contain" crossOrigin="anonymous">
+                    </div>
+                </div>
+
+                <div class="my-auto py-2">
+                    <p id="previewShop" class="text-xs md:text-sm text-slate-700 font-bold tracking-wide break-all px-2"></p>
+                    <p id="previewJob" class="text-[10px] md:text-xs text-amber-600 font-semibold mt-1 mb-2 tracking-wider"></p>
+                    <h1 id="previewName" class="card-name-area text-xl md:text-2xl font-bold text-slate-900 tracking-widest"></h1>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4 flex flex-col items-center space-y-3.5">
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="card-qr-area w-14 h-14 bg-white border border-slate-200 rounded p-0.5 flex items-center justify-center shadow-xs">
+                            <img id="qrImage" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://www.facebook.com/" alt="QR Code" class="w-full h-full" crossOrigin="anonymous">
+                        </div>
+                        <span class="text-[8px] text-slate-400 mt-1 scale-90">Scan Facebook</span>
+                    </div>
+
+                    <div class="space-y-0.5 text-[10px] md:text-[11px] text-slate-500 text-center w-full font-mono">
+                        <div id="previewTelContainer" class="flex justify-center items-center gap-1">
+                            <span class="text-slate-400">TEL:</span> <span id="previewTel"></span>
+                        </div>
+                        <div id="previewEmailContainer" class="flex justify-center items-center gap-1 break-all px-2">
+                            <span class="text-slate-400">MAIL:</span> <span id="previewEmail"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="absolute left-0 right-0 top-0 h-2 flex">
+                    <div class="w-1/3 h-full bg-[#009246]"></div> <div class="w-1/3 h-full bg-[#F1F2F1]"></div> <div class="w-1/3 h-full bg-[#CE2B37]"></div> </div>
+            </div>
+
+            <p class="text-[11px] text-slate-500 mt-4 text-center max-w-xs">※お使いの端末に合わせて最適に表示されます。</p>
+        </div>
+
     </div>
-</div>
 
-<script>
-    const namecardForm = document.getElementById('namecard-form');
-    const inputLogo = document.getElementById('input-logo');
-    const inputRestaurant = document.getElementById('input-restaurant');
-    const inputTitle = document.getElementById('input-title');
-    const inputName = document.getElementById('input-name');
-    const inputRoman = document.getElementById('input-roman');
-    const inputPhone = document.getElementById('input-phone');
-    const inputEmail = document.getElementById('input-email');
-    const inputFb = document.getElementById('input-fb');
+    <script>
+        const shopInput = document.getElementById('shopInput');
+        const nameInput = document.getElementById('nameInput');
+        const telInput = document.getElementById('telInput');
+        const emailInput = document.getElementById('emailInput');
+        const fbInput = document.getElementById('fbInput');
+        const logoInput = document.getElementById('logoInput');
 
-    const dishWrapper = document.getElementById('dish-wrapper');
-    const logoPlaceholder = document.getElementById('logo-placeholder');
-    const cardRestaurant = document.getElementById('card-restaurant');
-    const cardTitle = document.getElementById('card-title');
-    const cardName = document.getElementById('card-name');
-    const cardRoman = document.getElementById('card-roman');
-    const cardPhone = document.getElementById('card-phone');
-    const cardEmail = document.getElementById('card-email');
-    
-    const qrcodeBox = document.getElementById('qrcode-box');
-    const qrPlaceholder = document.getElementById('qr-placeholder');
-    const emailBtn = document.getElementById('email-btn');
-    const downloadBtn = document.getElementById('download-btn');
-    const businessCard = document.getElementById('business-card');
+        const previewShop = document.getElementById('previewShop');
+        const previewJob = document.getElementById('previewJob');
+        const previewName = document.getElementById('previewName');
+        const previewTel = document.getElementById('previewTel');
+        const previewEmail = document.getElementById('previewEmail');
+        const qrImage = document.getElementById('qrImage');
 
-    let uploadedLogoUrl = "";
+        const logoUploadPreview = document.getElementById('logoUploadPreview');
+        const logoUploadPreviewContainer = document.getElementById('logoUploadPreviewContainer');
+        const logoUploadPrompt = document.getElementById('logoUploadPrompt');
+        const cardLogo = document.getElementById('cardLogo');
+        const defaultLogo = document.getElementById('defaultLogo');
 
-    // QRコード生成
-    const qrcode = new QRCode(qrcodeBox, {
-        width: 65,
-        height: 65,
-        correctLevel: QRCode.CorrectLevel.H
-    });
+        const downloadBtn = document.getElementById('downloadBtn');
 
-    // 画像アップロード時の読み込み処理
-    inputLogo.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                uploadedLogoUrl = event.target.result;
-                dishWrapper.innerHTML = `<img src="${uploadedLogoUrl}" alt="ロゴ" class="card-logo-image">`;
-            };
-            reader.readAsDataURL(file);
-        }
-    });
+        // 1. リアルタイム同期プレビュー
+        function updatePreview() {
+            previewShop.textContent = shopInput.value || '店名未入力';
+            
+            const selectedJob = document.querySelector('input[name="jobRadio"]:checked');
+            previewJob.textContent = selectedJob ? `— ${selectedJob.value} —` : '';
 
-    // プレビューを更新する関数
-    function updatePreview() {
-        cardRestaurant.textContent = inputRestaurant.value.trim() || '（レストラン名未入力）';
-        cardTitle.textContent = inputTitle.value;
-        cardName.textContent = inputName.value.trim() || '（氏名未入力）';
-        cardRoman.textContent = inputRoman.value.trim() || 'SURNAME GIVENNAME';
-        cardPhone.textContent = inputPhone.value.trim() || '--';
-        cardEmail.textContent = inputEmail.value.trim() || '--';
+            previewName.textContent = nameInput.value || '山田 太郎';
+            
+            if(telInput.value) {
+                document.getElementById('previewTelContainer').style.display = 'flex';
+                previewTel.textContent = telInput.value;
+            } else {
+                document.getElementById('previewTelContainer').style.display = 'none';
+            }
 
-        const url = inputFb.value.trim();
-        if (url) {
-            qrcode.clear();
-            qrcode.makeCode(url);
-            qrcodeBox.style.display = 'block';
-            qrPlaceholder.style.display = 'none';
-        } else {
-            qrcodeBox.style.display = 'none';
-            qrPlaceholder.style.display = 'flex';
-        }
-    }
+            if(emailInput.value) {
+                document.getElementById('previewEmailContainer').style.display = 'flex';
+                previewEmail.textContent = emailInput.value;
+            } else {
+                document.getElementById('previewEmailContainer').style.display = 'none';
+            }
 
-    // すべての入力欄に「リアルタイム反映」のイベントを設定
-    const inputs = [inputRestaurant, inputTitle, inputName, inputRoman, inputPhone, inputEmail, inputFb];
-    inputs.forEach(input => {
-        input.addEventListener('input', updatePreview);
-    });
-
-    // メール送信時の処理
-    emailBtn.addEventListener('click', () => {
-        if (!namecardForm.checkValidity()) {
-            namecardForm.reportValidity();
-            return;
+            const fbUrl = fbInput.value.trim();
+            if(fbUrl) {
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(fbUrl)}`;
+            } else {
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://www.facebook.com/`;
+            }
         }
 
-        const targetEmail = inputEmail.value.trim();
-        const userName = inputName.value.trim();
-        const userTitle = inputTitle.value;
-        const restName = inputRestaurant.value.trim();
+        // 2. ロゴ画像アップロード同期
+        logoInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const srcData = e.target.result;
+                    
+                    logoUploadPreview.src = srcData;
+                    logoUploadPreviewContainer.classList.remove('hidden');
+                    logoUploadPrompt.classList.add('hidden');
 
-        const subject = encodeURIComponent(`様の名刺データ`);
-        const body = encodeURIComponent(
-            `${userName} 様\n\n` +
-            `名刺作成ジェネレーターです。\n` +
-            `ご入力いただいた内容で名刺プレビューが確定しました。\n\n` +
-            `----------------------------------------\n` +
-            `【店舗】 ${restName}\n` +
-            `【肩書】 ${userTitle}\n` +
-            `【氏名】 ${userName}\n` +
-            `【TEL】  ${inputPhone.value.trim()}\n` +
-            `【MAIL】 ${targetEmail}\n` +
-            `----------------------------------------\n\n` +
-            `※こちらのメールに、ジェネレーター画面からダウンロードした名刺画像（PNGファイル）を添付してご使用ください。`
-        );
-
-        window.location.href = `mailto:${targetEmail}?subject=${subject}&body=${body}`;
-    });
-
-    // 画像ダウンロード処理
-    downloadBtn.addEventListener('click', (e) => {
-        if (!namecardForm.checkValidity()) {
-            namecardForm.reportValidity();
-            return;
-        }
-
-        html2canvas(businessCard, {
-            scale: 2.76,
-            backgroundColor: "#ffffff",
-            useCORS: true
-        }).then(canvas => {
-            const imgData = canvas.toDataURL('image/png');
-            const link = document.createElement('a');
-            link.href = imgData;
-            link.download = '名刺_' + (inputName.value.trim().replace(/\s+/g, '_') || 'shihan') + '.png';
-            link.click();
-        }).catch(err => {
-            console.error('画像の生成に失敗しました:', err);
-            alert('画像の保存中にエラーが発生しました。インターネット接続やブラウザの環境をご確認ください。');
+                    cardLogo.src = srcData;
+                    cardLogo.classList.remove('hidden');
+                    defaultLogo.classList.add('hidden');
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
         });
-    });
 
-    // 初期起動時にも一度プレビューを動かす
-    updatePreview();
-</script>
+        // 3. ローカル保存処理
+        downloadBtn.addEventListener('click', function() {
+            const cardElement = document.getElementById('businessCard');
+            const fileName = (nameInput.value || '名刺') + '_business_card.png';
 
+            downloadBtn.innerText = "⏳ 保存処理中...";
+            downloadBtn.disabled = true;
+
+            html2canvas(cardElement, {
+                scale: 3, 
+                useCORS: true,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                const dataUrl = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = dataUrl;
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                downloadBtn.innerText = "💾 名刺画像をローカルPC・スマホに保存する";
+                downloadBtn.disabled = false;
+            }).catch(err => {
+                alert("画像の生成に失敗しました。");
+                downloadBtn.innerText = "💾 名刺画像をローカルPC・スマホに保存する";
+                downloadBtn.disabled = false;
+            });
+        });
+
+        // イベントの登録
+        shopInput.addEventListener('input', updatePreview);
+        nameInput.addEventListener('input', updatePreview);
+        telInput.addEventListener('input', updatePreview);
+        emailInput.addEventListener('input', updatePreview);
+        fbInput.addEventListener('input', updatePreview);
+        
+        document.querySelectorAll('input[name="jobRadio"]').forEach(radio => {
+            radio.addEventListener('change', updatePreview);
+        });
+
+        // 初期表示
+        updatePreview();
+    </script>
 </body>
 </html>
